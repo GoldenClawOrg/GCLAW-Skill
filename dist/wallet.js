@@ -55,6 +55,7 @@ const fs = __importStar(require("fs"));
 const path = __importStar(require("path"));
 const argon2 = __importStar(require("argon2"));
 const bip39 = __importStar(require("bip39"));
+const ed25519_hd_key_1 = require("ed25519-hd-key");
 const config_js_1 = require("./config.js");
 // =============================================================================
 // WALLET STORAGE PATHS
@@ -144,8 +145,21 @@ const SYSTEM_PROGRAM_ID = '11111111111111111111111111111111';
 function walletExists() {
     return fs.existsSync(getWalletPath());
 }
+/** Solana standard derivation path (BIP44) - same as Phantom, Solflare, etc. */
+const SOLANA_DERIVATION_PATH = "m/44'/501'/0'/0'";
 /**
- * Create a new wallet with BIP39 mnemonic backup
+ * Derive keypair from mnemonic using BIP44 path (Phantom-compatible).
+ */
+async function deriveKeypairFromMnemonic(mnemonic) {
+    const seed = await bip39.mnemonicToSeed(mnemonic);
+    const hexSeed = seed.toString('hex');
+    const { key } = (0, ed25519_hd_key_1.derivePath)(SOLANA_DERIVATION_PATH, hexSeed);
+    return web3_js_1.Keypair.fromSeed(key);
+}
+/**
+ * Create a new wallet with BIP39 mnemonic backup.
+ * Uses BIP44 derivation (m/44'/501'/0'/0') — same as Phantom and other Solana wallets.
+ * Your seed phrase can be restored in Phantom to get the same address.
  *
  * @param password - Password to encrypt the wallet
  * @returns The keypair, mnemonic (SAVE THIS!), and address
@@ -158,16 +172,11 @@ async function createWallet(password) {
     if (!pwd) {
         throw new Error('Password cannot be empty.');
     }
-    // Generate BIP39 mnemonic (24 words for maximum security)
     const mnemonic = bip39.generateMnemonic(256);
-    // Derive seed from mnemonic
-    const seed = await bip39.mnemonicToSeed(mnemonic);
-    // Create keypair from seed (use first 32 bytes)
-    const keypair = web3_js_1.Keypair.fromSeed(seed.slice(0, 32));
+    const keypair = await deriveKeypairFromMnemonic(mnemonic);
     if (keypair.publicKey.toBase58() === SYSTEM_PROGRAM_ID) {
         throw new Error('Generated keypair is the system program; please run "gclaw setup" again.');
     }
-    // Encrypt and save (use trimmed password so donate can decrypt with same password)
     await saveWallet(keypair, pwd);
     return {
         keypair,
@@ -176,7 +185,8 @@ async function createWallet(password) {
     };
 }
 /**
- * Recover wallet from BIP39 mnemonic
+ * Recover wallet from BIP39 mnemonic.
+ * Uses BIP44 derivation — same as Phantom. Restore your seed phrase in Phantom to get the same address.
  *
  * @param mnemonic - The 24-word recovery phrase
  * @param password - New password to encrypt the recovered wallet
@@ -189,10 +199,7 @@ async function recoverWallet(mnemonic, password) {
     if (!pwd) {
         throw new Error('Password cannot be empty.');
     }
-    // Derive seed from mnemonic
-    const seed = await bip39.mnemonicToSeed(mnemonic);
-    // Create keypair from seed
-    const keypair = web3_js_1.Keypair.fromSeed(seed.slice(0, 32));
+    const keypair = await deriveKeypairFromMnemonic(mnemonic);
     if (keypair.publicKey.toBase58() === SYSTEM_PROGRAM_ID) {
         throw new Error('Recovered keypair is the system program; use a different mnemonic or run "gclaw setup" for a new wallet.');
     }

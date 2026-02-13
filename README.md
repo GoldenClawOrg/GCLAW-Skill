@@ -1,6 +1,6 @@
 # GCLAW Skill
 
-**GoldenClaw (GCLAW) Skill** for [OpenClaw](https://openclaw.ai) — a Solana SPL token skill for exchanging services like API tokens and AI compute.
+**Version 1.1** – **GoldenClaw (GCLAW) Skill** for [OpenClaw](https://openclaw.ai) — a Solana SPL token skill for exchanging services like API tokens and AI compute.
 
 ## Package contents
 
@@ -27,7 +27,7 @@
 | Command | Description |
 |---------|-------------|
 | `gclaw setup` | Create a new encrypted wallet |
-| `gclaw recover <phrase>` | Recover wallet from 24-word seed phrase |
+| `gclaw recover <phrase>` | Recover wallet from seed phrase |
 | `gclaw balance` | Check GCLAW and SOL balance |
 | `gclaw address` | Show your wallet address |
 | `gclaw send <amount> <address>` | Send GCLAW tokens to another address |
@@ -65,7 +65,7 @@ Environment variables (optional):
 ## Security
 
 - Wallet encrypted with Argon2id + AES-256-GCM
-- 24-word BIP39 mnemonic backup
+- 24-word BIP39 mnemonic backup (Phantom-compatible)
 - Spending limits to protect against unauthorized draining
 - Per-transaction and daily limits configurable via env vars
 

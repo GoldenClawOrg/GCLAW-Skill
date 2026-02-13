@@ -66,7 +66,7 @@ exports.simulateDistribution = simulateDistribution;
 // =============================================================================
 exports.skillMetadata = {
     name: 'goldenclaw',
-    version: '1.0.0',
+    version: '1.1.0',
     description: `Manage ${TOKEN_NAME} (${TOKEN_SYMBOL}) on Solana for exchanging services`,
     commands: ['gclaw'],
     author: 'MoltBotCrypto',
@@ -147,7 +147,7 @@ async function handleSetup(password) {
         ``,
         `⚠️ IMPORTANT:`,
         `• Write down these 24 words and store them safely`,
-        `• This is the ONLY way to recover your wallet`,
+        `• This seed phrase is Phantom-compatible — restore it in Phantom for the same address`,
         `• Never share your seed phrase with anyone`,
         `• This message will not be shown again`,
         ``,
@@ -173,7 +173,7 @@ async function handleRecover(mnemonic, password) {
         `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
         `Address: ${result.address}`,
         ``,
-        `Your wallet has been restored from the seed phrase.`,
+        `Your wallet has been restored. Same address in GCLAW and Phantom.`,
         `Use 'gclaw balance' to check your balance.`,
     ].join('\n');
 }
@@ -190,7 +190,7 @@ async function handleBalance() {
 function handleAddress() {
     const address = getWalletAddress();
     if (!address) {
-        return `❌ No wallet found. Use 'claw setup' to create one.`;
+        return `❌ No wallet found. Use 'gclaw setup' to create one.`;
     }
     return [
         `📍 Your ${TOKEN_SYMBOL} Wallet Address`,
@@ -426,7 +426,7 @@ function getHelpText() {
         ``,
         `Wallet Commands:`,
         `  gclaw setup              Create a new wallet`,
-        `  gclaw recover <phrase>   Recover from seed phrase`,
+        `  gclaw recover <phrase>   Recover from seed phrase (Phantom-compatible)`,
         `  gclaw balance            Check your balance`,
         `  gclaw address            Show wallet address`,
         `  gclaw delete             Delete wallet (caution!)`,

@@ -3,7 +3,7 @@ name: goldenclaw
 description: Manage GoldenClaw (GCLAW) on Solana. Create wallet, claim from faucet, check balance, send tokens, view history. For OpenClaw AI agents.
 license: MIT
 metadata:
-  version: 1.0.0
+  version: 1.1.0
   commands: gclaw
   author: AgentCrypto
 ---
